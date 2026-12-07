@@ -65,6 +65,7 @@ mod updater;
 
 mod ui_cm_interface;
 mod ui_interface;
+mod dns_discovery;
 mod ui_session_interface;
 
 mod hbbs_http;

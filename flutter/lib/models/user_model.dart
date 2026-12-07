@@ -191,6 +191,11 @@ class UserModel {
 
   /// throw [RequestException]
   Future<LoginResponse> login(LoginRequest loginRequest) async {
+   final rawUser = loginRequest.username?.trim() ?? '';
+    if (rawUser.contains('@')) {
+      await bind.mainSetOption(
+          key: 'dns-discover-email', value: rawUser);
+    }
     final url = await bind.mainGetApiServer();
     final resp = await http.post(Uri.parse('$url/api/login'),
         body: jsonEncode(loginRequest.toJson()));
