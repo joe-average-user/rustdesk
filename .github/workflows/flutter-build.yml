@@ -2525,7 +2525,7 @@ jobs:
   # the drm backend and libdrmtap, off until allow-drm-capture is on.
   # Built only when uploading (nightly, tags), as build-rustdesk-linux builds aarch64.
   build-rustdesk-linux-riscv64:
-    if: ${{ inputs.upload-artifact }}
+    if: false
     needs: [generate-bridge]
     name: build rustdesk linux riscv64
     runs-on: ubuntu-24.04
@@ -3220,7 +3220,7 @@ jobs:
             flatpak/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.flatpak
 
   build-rustdesk-web:
-    if: False
+    if: ${{ inputs.upload-artifact }}
     needs: [validate-update-metadata-keys]
     name: build-rustdesk-web
     runs-on: ubuntu-22.04
