@@ -718,9 +718,19 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Future.delayed(const Duration(milliseconds: 600), () {
-        if (mounted && gFFI.userModel.userName.value.isEmpty) {
-          loginDialog();
+      int attempts = 0;
+      Timer.periodic(const Duration(milliseconds: 250), (timer) async {
+        attempts++;
+        if (!mounted || gFFI.userModel.userName.value.isNotEmpty || attempts > 40) {
+          timer.cancel();
+          return;
+        }
+        final api = await bind.mainGetApiServer();
+        if (api.isNotEmpty) {
+          timer.cancel();
+          if (mounted && gFFI.userModel.userName.value.isEmpty) {
+            loginDialog();
+          }
         }
       });
     });
