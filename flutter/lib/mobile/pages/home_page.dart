@@ -46,19 +46,9 @@ class HomePageState extends State<HomePage> {
     super.initState();
     initPages();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      int attempts = 0;
-      Timer.periodic(const Duration(milliseconds: 250), (timer) async {
-        attempts++;
-        if (!mounted || gFFI.userModel.userName.value.isNotEmpty || attempts > 40) {
-          timer.cancel();
-          return;
-        }
-        final api = await bind.mainGetApiServer();
-        if (api.isNotEmpty) {
-          timer.cancel();
-          if (mounted && gFFI.userModel.userName.value.isEmpty) {
-            loginDialog();
-          }
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (mounted && gFFI.userModel.userName.value.isEmpty) {
+          loginDialog();
         }
       });
     });

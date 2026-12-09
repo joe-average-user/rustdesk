@@ -138,7 +138,48 @@ fn query_system_txt(name: &str) -> Vec<String> {
     records
 }
 
-#[cfg(not(target_os = "windows"))]
+#[cfg(target_os = "android")]
+fn query_system_txt(name: &str) -> Vec<String> {
+    use std::net::UdpSocket;
+    use std::time::Duration;
+
+    let mut pkt = Vec::with_capacity(512);
+    // DNS Header: ID=0x1337, RD=1, QDCOUNT=1
+    pkt.extend_from_slice(&[0x13, 0x37, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
+    for label in name.trim_end_matches('.').split('.') {
+        if label.is_empty() || label.len() > 63 {
+            return Vec::new();
+        }
+        pkt.push(label.len() as u8);
+        pkt.extend_from_slice(label.as_bytes());
+    }
+    pkt.push(0x00);
+    pkt.extend_from_slice(&[0x00, 0x10, 0x00, 0x01]); // QTYPE=TXT (16), QCLASS=IN (1)
+
+    let sock = match UdpSocket::bind("0.0.0.0:0") {
+        Ok(s) => s,
+        Err(_) => return Vec::new(),
+    };
+    let _ = sock.set_read_timeout(Some(Duration::from_secs(3)));
+    let _ = sock.set_write_timeout(Some(Duration::from_secs(2)));
+
+    let mut buf = [0u8; 4096];
+    for resolver in ["8.8.8.8:53", "1.1.1.1:53"] {
+        if sock.send_to(&pkt, resolver).is_ok() {
+            if let Ok((len, _)) = sock.recv_from(&mut buf) {
+                if len > 12 {
+                    let res = parse_dns_wire_txt(&buf[..len]);
+                    if !res.is_empty() {
+                        return res;
+                    }
+                }
+            }
+        }
+    }
+    Vec::new()
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "android")))]
 fn query_system_txt(name: &str) -> Vec<String> {
     use std::ffi::{c_char, c_int, CString};
 

@@ -744,6 +744,11 @@ Future<bool?> _openLoginDialog() async {
   final loginOptionsError = Rxn<Object>();
   final loginOptionsInProgress = hideAccountPasswordLogin.obs;
   fetchLoginOptions() async {
+    if ((await bind.mainGetApiServer()).trim().isEmpty) {
+      loginOptionsInProgress.value = false;
+      loginOptionsError.value = null;
+      return;
+    }
     loginOptionsInProgress.value = true;
     try {
       loginOptions.value = await UserModel.queryOidcLoginOptions();
