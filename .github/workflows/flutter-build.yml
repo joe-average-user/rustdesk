@@ -239,6 +239,28 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      - name: Ensure unzip shim on windows-11-arm
+        if: matrix.job.arch == 'aarch64'
+        shell: bash
+        run: |
+          if ! command -v unzip >/dev/null 2>&1; then
+            cat << 'SH' > "/usr/bin/unzip"
+          #!/usr/bin/env bash
+          dest="."
+          zipfile=""
+          while [[ $# -gt 0 ]]; do
+            case "$1" in
+              -d) dest="$2"; shift 2 ;;
+              -q|-o|-n|-u) shift ;;
+              -*) shift ;;
+              *) zipfile="$1"; shift ;;
+            esac
+          done
+          "/c/ProgramData/Chocolatey/bin/7z.exe" x "$zipfile" "-o$dest" -y >/dev/null
+          SH
+            chmod +x "/usr/bin/unzip"
+          fi
+
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
