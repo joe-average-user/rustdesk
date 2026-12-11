@@ -239,8 +239,7 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
-      - name: Ensure unzip shim on windows-11-arm
-        if: matrix.job.arch == 'aarch64'
+      - name: Ensure unzip shim on windows runners
         shell: bash
         run: |
           if ! command -v unzip >/dev/null 2>&1; then
